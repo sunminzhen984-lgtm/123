@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>憶護通 YiHuTong — 失智與高齡智慧照護系統</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Noto Sans TC & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        tealMed: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        },
+                        warmBg: '#F8FAFC',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #E2E8F0;
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Hide scrollbars inside mobile frame for clean app experience */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.65; }
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 2.2s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-0 sm:p-4">
+
+    <!-- Mobile Phone Viewport Container -->
+    <div class="w-full sm:w-[412px] h-screen sm:h-[850px] bg-warmBg sm:rounded-[38px] sm:shadow-2xl sm:border-[8px] sm:border-slate-800 overflow-hidden flex flex-col relative">
+        
+        <!-- Top Status Bar (Simulated Mobile Header) -->
+        <div class="bg-tealMed-700 text-white px-5 pt-2.5 pb-1 flex justify-between items-center text-xs font-medium select-none shrink-0">
+            <span id="liveClock">16:05</span>
+            <div class="flex items-center gap-1.5">
+                <span class="bg-tealMed-900/60 px-2 py-0.5 rounded-full text-[10px] tracking-wide">臨床實證版 v2.4</span>
+                <i class="fa-solid fa-wifi"></i>
+                <i class="fa-solid fa-battery-three-quarters"></i>
+            </div>
+        </div>
+
+        <!-- App Header -->
+        <header class="bg-gradient-to-r from-tealMed-700 to-tealMed-600 text-white px-5 pt-2 pb-5 rounded-b-3xl shadow-md shrink-0 z-10">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/25 shadow-inner">
+                        <i class="fa-solid fa-hand-holding-heart text-xl text-teal-100"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-lg font-bold tracking-wide">憶護通</h1>
+                            <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-full font-medium">YiHuTong</span>
+                        </div>
+                        <p class="text-xs text-teal-100">失智與高齡整合照護輔助系統</p>
+                    </div>
+                </div>
+                <button onclick="showToast('已同步最新護理站電子病歷與生理量測數據')" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition active:scale-95" title="同步資料">
+                    <i class="fa-solid fa-rotate text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Active Patient Quick Banner -->
+            <div class="mt-4 bg-white/12 backdrop-blur-md border border-white/20 rounded-2xl p-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full bg-amber-100 text-amber-800 font-bold flex items-center justify-center text-base border-2 border-white shadow-sm shrink-0">
+                        林陳
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-sm">林陳秀英 阿嬤</span>
+                            <span class="text-xs bg-teal-900/50 px-2 py-0.5 rounded-md">82歲 · 女</span>
+                        </div>
+                        <p class="text-xs text-teal-50 mt-0.5">中度阿茲海默症 (CDR 2) · 跌倒高風險</p>
+                    </div>
+                </div>
+                <button onclick="openView('soapView')" class="text-xs bg-white text-tealMed-800 font-bold px-2.5 py-1.5 rounded-xl shadow-sm hover:bg-teal-50 transition shrink-0">
+                    個案全覽
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Scrollable Content Area -->
+        <main class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-4 pb-24">
+
+            <!-- VIEW 1: MAIN DASHBOARD -->
+            <div id="dashboardView" class="space-y-4">
+                
+                <!-- Priority Alert Strip -->
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-start gap-2.5 shadow-sm">
+                    <div class="w-7 h-7 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid fa-bell text-xs animate-pulse-soft"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-amber-900">晚班接班重點提醒 (16:00)</span>
+                            <span class="text-[10px] text-amber-700 bg-amber-200/60 px-1.5 py-0.5 rounded">未讀交班</span>
+                        </div>
+                        <p class="text-xs text-amber-800 mt-1 leading-relaxed">
+                            早班王美玲留言：午後有輕微黃昏症候群傾向，右腳踝輕微水腫，且已超過 <strong class="underline">48小時未解便</strong>。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- CORE FEATURE 1: 60秒 SOAP 快速判讀 (Hero Action Card) -->
+                <div onclick="openView('soapView')" class="group cursor-pointer bg-gradient-to-br from-tealMed-600 via-tealMed-700 to-cyan-800 rounded-3xl p-4 text-white shadow-lg shadow-teal-900/15 relative overflow-hidden transition transform active:scale-[0.99]">
+                    <!-- Decorative Background Icon -->
+                    <i class="fa-solid fa-notes-medical absolute -right-4 -bottom-4 text-7xl text-white/10 group-hover:scale-110 transition-transform"></i>
+                    
+                    <div class="flex justify-between items-start">
+                        <span class="inline-flex items-center gap-1.5 bg-amber-400 text-slate-900 text-xs font-extrabold px-2.5 py-1 rounded-full shadow-sm">
+                            <i class="fa-solid fa-bolt"></i> 60秒快篩判讀
+                        </span>
+                        <span class="text-xs text-teal-100 bg-white/15 px-2.5 py-1 rounded-full flex items-center gap-1">
+                            點擊展開完整病歷 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </span>
+                    </div>
+
+                    <div class="mt-3">
+                        <h2 class="text-lg font-bold tracking-tight flex items-center gap-2">
+                            60秒 SOAP 快速臨床判讀
+                        </h2>
+                        <p class="text-xs text-teal-100 mt-1 leading-relaxed">
+                            整合個案基本資料、過去病史、高警訊用藥提示與即時 S.O.A.P 護理評估決策。
+                        </p>
+                    </div>
+
+                    <!-- Mini Quick Pills inside Card -->
+                    <div class="mt-3.5 pt-3 border-t border-white/15 grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-white/10 rounded-xl py-1.5 px-1">
+                            <div class="text-[10px] text-teal-200">高警訊用藥</div>
+                            <div class="text-xs font-bold text-amber-300 mt-0.5">3 項需監測</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl py-1.5 px-1">
+                            <div class="text-[10px] text-teal-200">今日主訴焦點</div>
+                            <div class="text-xs font-bold mt-0.5">黃昏躁動/腹脹</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl py-1.5 px-1">
+                            <div class="text-[10px] text-teal-200">生理徵象</div>
+                            <div class="text-xs font-bold text-emerald-300 mt-0.5">BP 138/84</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CORE FEATURE 2 & 3: Grid Cards -->
+                <div class="grid grid-cols-1 gap-3.5">
+                    
+                    <!-- CORE FEATURE 2: 交班實錄 -->
+                    <div onclick="openView('handoverView')" class="cursor-pointer bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm hover:border-tealMed-500 transition active:scale-[0.99]">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg border border-indigo-100">
+                                    <i class="fa-solid fa-clipboard-user"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="font-bold text-slate-800 text-base">交班實錄</h3>
+                                        <span class="bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">早班 → 晚班</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-0.5">前班照護者特殊留言 ＋ 前 8 小時狀況總結</p>
+                                </div>
+                            </div>
+                            <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </div>
+                        </div>
+
+                        <!-- Preview of Previous Caregiver Note -->
+                        <div class="mt-3 bg-indigo-50/70 rounded-2xl p-3 border border-indigo-100/80">
+                            <div class="flex items-center justify-between text-[11px] text-indigo-800 font-semibold mb-1">
+                                <span><i class="fa-solid fa-comment-medical mr-1"></i>照服員 王美玲 (15:50 留言)</span>
+                                <span class="text-indigo-600">查看 8hr 總結 →</span>
+                            </div>
+                            <p class="text-xs text-slate-700 line-clamp-2 leading-relaxed">
+                                「阿嬤下午2點有點想找回家，安撫並喝200ml溫水後穩定。右腳踝有輕微水腫，睡前請幫忙抬高並觀察。」
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- CORE FEATURE 3: 國際標準排泄推論 -->
+                    <div onclick="openView('eliminationView')" class="cursor-pointer bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm hover:border-tealMed-500 transition active:scale-[0.99]">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg border border-emerald-100">
+                                    <i class="fa-solid fa-stethoscope"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="font-bold text-slate-800 text-base">實證排泄推論評估</h3>
+                                        <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full">國際公定標準</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-0.5">依布里斯托分類法 (BSFS) 與羅馬準則 IV 推論</p>
+                                </div>
+                            </div>
+                            <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 flex items-center justify-between bg-slate-50 rounded-2xl px-3 py-2.5 border border-slate-100 text-xs">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                <span class="text-slate-700 font-medium">距上次排便：<strong class="text-amber-700">52 小時</strong> (第2型偏硬)</span>
+                            </div>
+                            <span class="text-tealMed-700 font-bold">進入評估 →</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Quick Vitals Summary -->
+                <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm">
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">今日生理監測概況 (15:30 量測)</h4>
+                        <span class="text-[11px] text-emerald-600 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>數值穩定</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2 text-center">
+                        <div class="bg-slate-50 p-2 rounded-2xl border border-slate-100">
+                            <div class="text-[10px] text-slate-400">血壓 mmHg</div>
+                            <div class="text-xs font-bold text-slate-800 mt-0.5">138/84</div>
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded-2xl border border-slate-100">
+                            <div class="text-[10px] text-slate-400">心率 bpm</div>
+                            <div class="text-xs font-bold text-slate-800 mt-0.5">68</div>
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded-2xl border border-slate-100">
+                            <div class="text-[10px] text-slate-400">體溫 °C</div>
+                            <div class="text-xs font-bold text-slate-800 mt-0.5">36.6</div>
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded-2xl border border-slate-100">
+                            <div class="text-[10px] text-slate-400">血氧 SpO2</div>
+                            <div class="text-xs font-bold text-tealMed-700 mt-0.5">97%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 2: 60秒 SOAP 快速判讀 (Detailed Sub-View) -->
+            <div id="soapView" class="hidden space-y-4">
+                <!-- Sub-header Back Bar -->
+                <div class="flex items-center justify-between">
+                    <button onclick="openView('dashboardView')" class="flex items-center gap-1.5 text-sm font-bold text-tealMed-700 bg-tealMed-50 px-3 py-1.5 rounded-xl border border-tealMed-200">
+                        <i class="fa-solid fa-arrow-left"></i> 返回首頁
+                    </button>
+                    <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">
+                        <i class="fa-solid fa-stopwatch mr-1"></i>60秒快速臨床判讀
+                    </span>
+                </div>
+
+                <!-- 1. 病人基本資料 -->
+                <section class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm">
+                    <div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-100">
+                        <i class="fa-solid fa-id-card-clip text-tealMed-600"></i>
+                        <h3 class="font-bold text-slate-800 text-sm">病人基本資料</h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-y-2.5 gap-x-3 text-xs">
+                        <div>
+                            <span class="text-slate-400 block text-[11px]">姓名 / 年齡 / 性別</span>
+                            <span class="font-bold text-slate-800">林陳秀英 · 82歲 · 女性</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[11px]">失智症診斷與分期</span>
+                            <span class="font-bold text-tealMed-700">中度阿茲海默症 (CDR 2分)</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[11px]">血型 / 身高體重</span>
+                            <span class="font-semibold text-slate-700">O型 Rh+ · 154cm / 51kg</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[11px]">藥物過敏史</span>
+                            <span class="font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded">Penicillin (盤尼西林)</span>
+                        </div>
+                        <div class="col-span-2 pt-1 border-t border-slate-100 flex justify-between items-center">
+                            <div>
+                                <span class="text-slate-400 text-[11px]">緊急聯絡人：</span>
+                                <span class="font-bold text-slate-800">林志明 (長子) 0912-345-678</span>
+                            </div>
+                            <button onclick="showToast('已模擬撥號給家屬 林志明先生')" class="text-[11px] bg-tealMed-600 text-white px-2.5 py-1 rounded-lg font-medium">
+                                <i class="fa-solid fa-phone mr-1"></i>聯絡家屬
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. 過去病史 -->
+                <section class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm">
+                    <div class="flex items-center gap-2 mb-2.5">
+                        <i class="fa-solid fa-file-medical text-indigo-600"></i>
+                        <h3 class="font-bold text-slate-800 text-sm">過去病史與共病症</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="text-xs bg-slate-100 text-slate-700 font-medium px-2.5 py-1 rounded-xl border border-slate-200">高血壓 (控制中)</span>
+                        <span class="text-xs bg-slate-100 text-slate-700 font-medium px-2.5 py-1 rounded-xl border border-slate-200">第二型糖尿病</span>
+                        <span class="text-xs bg-slate-100 text-slate-700 font-medium px-2.5 py-1 rounded-xl border border-slate-200">慢性腎臟病 Stage 3a</span>
+                        <span class="text-xs bg-amber-50 text-amber-800 font-bold px-2.5 py-1 rounded-xl border border-amber-200">近半年曾跌倒 1 次</span>
+                    </div>
+                </section>
+
+                <!-- 3. 特殊用藥提示 -->
+                <section class="bg-rose-50/70 rounded-3xl p-4 border border-rose-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+                            <h3 class="font-bold text-rose-900 text-sm">特殊用藥與高警訊提示</h3>
+                        </div>
+                        <span class="text-[10px] font-bold bg-rose-600 text-white px-2 py-0.5 rounded-full">照護必讀</span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="bg-white rounded-2xl p-2.5 border border-rose-100 shadow-xs">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-slate-800">1. Donepezil (愛憶欣 5mg)</span>
+                                <span class="text-[10px] bg-teal-50 text-teal-700 px-2 py-0.5 rounded font-semibold">失智症用藥</span>
+                            </div>
+                            <p class="text-[11px] text-rose-700 mt-1 leading-snug">
+                                <strong>照護提示：</strong>注意噁心、腹瀉等腸胃道副作用，以及<strong>心搏過緩 (HR &lt; 55 需通報)</strong>或暈厥。
+                            </p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-2.5 border border-rose-100 shadow-xs">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-slate-800">2. Risperidone (理思必妥 0.5mg)</span>
+                                <span class="text-[10px] bg-purple-50 text-purple-700 px-2 py-0.5 rounded font-semibold">精神行為症狀</span>
+                            </div>
+                            <p class="text-[11px] text-rose-700 mt-1 leading-snug">
+                                <strong>照護提示：</strong>易引起<strong>姿態性低血壓、嗜睡與錐體外徑症狀</strong>，起身請採漸進式，嚴防跌倒。
+                            </p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-2.5 border border-rose-100 shadow-xs">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-slate-800">3. Apixaban (艾必克凝 2.5mg)</span>
+                                <span class="text-[10px] bg-rose-100 text-rose-800 px-2 py-0.5 rounded font-bold">抗凝血劑</span>
+                            </div>
+                            <p class="text-[11px] text-rose-700 mt-1 leading-snug">
+                                <strong>照護提示：</strong>出血高風險！若發生跌倒、頭部碰撞，或出現<strong>黑便、血尿、牙齦異常出血</strong>需立即送醫。
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. 即時 SOAP 診斷與判讀 -->
+                <section class="bg-white rounded-3xl p-4 border-2 border-tealMed-500 shadow-md">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base flex items-center gap-1.5">
+                                <i class="fa-solid fa-stethoscope text-tealMed-600"></i> 即時 SOAP 診斷與判讀
+                            </h3>
+                            <span id="soapTimestamp" class="text-[11px] text-slate-400">判讀更新時間：今日 16:00</span>
+                        </div>
+                        <button onclick="simulateSoapRefresh()" class="text-xs bg-tealMed-600 hover:bg-tealMed-700 text-white font-bold px-3 py-1.5 rounded-xl shadow-sm transition active:scale-95 flex items-center gap-1">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> 模擬更新SOAP
+                        </button>
+                    </div>
+
+                    <div id="soapContentContainer" class="space-y-3 text-xs">
+                        <!-- S -->
+                        <div class="bg-sky-50/80 rounded-2xl p-3 border border-sky-100">
+                            <div class="flex items-center gap-2 font-bold text-sky-900 mb-1">
+                                <span class="w-5 h-5 rounded-md bg-sky-600 text-white flex items-center justify-center text-xs">S</span>
+                                Subjective 主觀資料 (個案表達與行為)
+                            </div>
+                            <p class="text-slate-700 leading-relaxed pl-7">
+                                午後 14:00 出現坐立難安、反覆整理包包表示「要趕車回老家接小孩」；觸摸下腹部時皺眉並口頭表達「肚子鼓鼓的、不太舒服」。
+                            </p>
+                        </div>
+
+                        <!-- O -->
+                        <div class="bg-teal-50/80 rounded-2xl p-3 border border-teal-100">
+                            <div class="flex items-center gap-2 font-bold text-teal-900 mb-1">
+                                <span class="w-5 h-5 rounded-md bg-teal-600 text-white flex items-center justify-center text-xs">O</span>
+                                Objective 客觀資料 (量測與身體評估)
+                            </div>
+                            <ul class="text-slate-700 leading-relaxed pl-7 list-disc space-y-0.5">
+                                <li><strong>生命徵象：</strong>BP 138/84 mmHg、HR 68 bpm (規則)、Temp 36.6°C、SpO2 97%。</li>
+                                <li><strong>腸胃與排泄：</strong>已 52 小時未解便，腸蠕動音偏弱 (3次/分)，下腹輕微鼓脹無壓痛。</li>
+                                <li><strong>肢體觀察：</strong>雙側下肢右腳踝輕微凹陷性水腫 (+1)，皮膚完整無瘀青。</li>
+                            </ul>
+                        </div>
+
+                        <!-- A -->
+                        <div class="bg-amber-50/90 rounded-2xl p-3 border border-amber-200">
+                            <div class="flex items-center gap-2 font-bold text-amber-900 mb-1">
+                                <span class="w-5 h-5 rounded-md bg-amber-600 text-white flex items-center justify-center text-xs">A</span>
+                                Assessment 臨床評估與護理診斷
+                            </div>
+                            <div class="pl-7 space-y-1 text-slate-800 font-medium">
+                                <p>1. <strong>黃昏症候群傾向 (Sundowning Syndrome)：</strong>與午後光線變化及環境刺激誘發懷舊記憶焦慮有關。</p>
+                                <p>2. <strong>便秘風險 / 排便型態改變：</strong>符合超過 48 小時未解便，與高齡腸蠕動減緩及全日飲水尚未達標有關。</p>
+                            </div>
+                        </div>
+
+                        <!-- P -->
+                        <div class="bg-emerald-50/90 rounded-2xl p-3 border border-emerald-200">
+                            <div class="flex items-center gap-2 font-bold text-emerald-900 mb-1">
+                                <span class="w-5 h-5 rounded-md bg-emerald-600 text-white flex items-center justify-center text-xs">P</span>
+                                Plan 照護處置計畫
+                            </div>
+                            <ul class="text-slate-700 leading-relaxed pl-7 list-decimal space-y-1">
+                                <li><strong>非藥物安撫：</strong>開啟室內暖色照明，播放阿嬤熟悉的台語老歌並轉移注意力，避免直接否定其「回家」念頭。</li>
+                                <li><strong>促進排便：</strong>晚間分次補充溫開水 300ml，睡前執行順時針腹部按摩 10 分鐘。</li>
+                                <li><strong>水腫與安全：</strong>睡前將右腳踝墊高 15 公分觀察消腫情形；夜間如廁開啟小夜燈防跌。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- VIEW 3: 交班實錄 -->
+            <div id="handoverView" class="hidden space-y-4">
+                <!-- Sub-header Back Bar -->
+                <div class="flex items-center justify-between">
+                    <button onclick="openView('dashboardView')" class="flex items-center gap-1.5 text-sm font-bold text-tealMed-700 bg-tealMed-50 px-3 py-1.5 rounded-xl border border-tealMed-200">
+                        <i class="fa-solid fa-arrow-left"></i> 返回首頁
+                    </button>
+                    <span class="text-xs font-bold bg-indigo-100 text-indigo-800 px-2.5 py-1 rounded-full">
+                        早班 (08:00-16:00) → 晚班
+                    </span>
+                </div>
+
+                <!-- Section A: 上一位照護者特殊留言 -->
+                <section class="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-3xl p-4 border-2 border-indigo-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">
+                                王
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-indigo-950 text-sm">上一位照護者特殊留言</h3>
+                                <p class="text-[11px] text-indigo-700">照服員 王美玲 · 15:50 填寫</p>
+                            </div>
+                        </div>
+                        <span id="ackBadge" class="text-[11px] bg-rose-500 text-white font-bold px-2.5 py-0.5 rounded-full">待確認簽收</span>
+                    </div>
+
+                    <div id="handoverNotesList" class="space-y-2 mt-3">
+                        <div class="bg-white rounded-2xl p-3.5 border border-indigo-100 shadow-xs text-xs text-slate-800 leading-relaxed">
+                            <p class="font-medium">
+                                「晚班夥伴辛苦了！阿嬤今天下午 2 點左右有點想找回家，一直翻包包，經過陪同看老照片並喝了 200ml 溫水後有穩定下來。晚餐前點心食慾不錯，但<strong>右腳踝有輕微水腫</strong>，睡前請幫忙用枕頭抬高並觀察消腫情況。另外已經兩天沒大便了，晚上再麻煩多留意！」
+                            </p>
+                            <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
+                                <span class="text-[11px] text-slate-400">重點標籤：#黃昏躁動 #右踝水腫 #超過48hr未解便</span>
+                                <button id="ackBtn" onclick="acknowledgeHandover()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1 rounded-lg text-[11px] transition">
+                                    <i class="fa-solid fa-check mr-1"></i>確認已讀交班
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add New Handover Note Form -->
+                    <div class="mt-3 pt-3 border-t border-indigo-200/60">
+                        <label class="block text-[11px] font-bold text-indigo-900 mb-1.5">新增本班次交班留言 / 補充備註：</label>
+                        <div class="flex gap-2">
+                            <input id="newNoteInput" type="text" placeholder="輸入給下一班照護者的提醒..." class="flex-1 text-xs bg-white border border-indigo-200 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
+                            <button onclick="addHandoverNote()" class="bg-tealMed-600 hover:bg-tealMed-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shrink-0 transition">
+                                發布
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section B: 前 8 小時病人狀況總結 (08:00 - 16:00) -->
+                <section class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-tealMed-600"></i>
+                            <h3 class="font-bold text-slate-800 text-sm">前 8 小時病人狀況總結</h3>
+                        </div>
+                        <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">08:00 - 16:00</span>
+                    </div>
+
+                    <!-- 4 Key Dimensions Summary Cards -->
+                    <div class="grid grid-cols-2 gap-2.5 mb-4">
+                        <div class="bg-teal-50/60 border border-teal-100 rounded-2xl p-2.5">
+                            <div class="flex items-center gap-1.5 text-teal-800 font-bold text-xs">
+                                <i class="fa-solid fa-utensils"></i> 飲食與水分
+                            </div>
+                            <p class="text-[11px] text-slate-700 mt-1 leading-snug">
+                                早餐進食 <strong>80%</strong>、午餐 <strong>90%</strong>；累計飲水 <strong>850 ml</strong> (尚需補充 650ml)。
+                            </p>
+                        </div>
+
+                        <div class="bg-sky-50/60 border border-sky-100 rounded-2xl p-2.5">
+                            <div class="flex items-center gap-1.5 text-sky-800 font-bold text-xs">
+                                <i class="fa-solid fa-bed"></i> 睡眠與精神
+                            </div>
+                            <p class="text-[11px] text-slate-700 mt-1 leading-snug">
+                                午休睡眠 <strong>1.5 小時</strong> (12:30-14:00)，醒後短暫定向感混淆，安撫後平穩。
+                            </p>
+                        </div>
+
+                        <div class="bg-amber-50/60 border border-amber-100 rounded-2xl p-2.5">
+                            <div class="flex items-center gap-1.5 text-amber-800 font-bold text-xs">
+                                <i class="fa-solid fa-restroom"></i> 排泄紀錄
+                            </div>
+                            <p class="text-[11px] text-slate-700 mt-1 leading-snug">
+                                排尿 <strong>3 次</strong> (淡黃色，量中)；<strong>無排便</strong> (累計 52 小時未解)。
+                            </p>
+                        </div>
+
+                        <div class="bg-emerald-50/60 border border-emerald-100 rounded-2xl p-2.5">
+                            <div class="flex items-center gap-1.5 text-emerald-800 font-bold text-xs">
+                                <i class="fa-solid fa-person-walking-with-cane"></i> 活動與安全
+                            </div>
+                            <p class="text-[11px] text-slate-700 mt-1 leading-snug">
+                                使用四腳助行器室內步行 2 次 (各 10 分鐘)，<strong>無跌倒或碰撞事件</strong>。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Chronological 8-Hour Timeline -->
+                    <h4 class="text-xs font-bold text-slate-500 mb-2.5">前 8 小時關鍵時間軸</h4>
+                    <div class="relative pl-4 border-l-2 border-tealMed-200 space-y-3 text-xs">
+                        <div class="relative">
+                            <span class="w-2.5 h-2.5 rounded-full bg-tealMed-500 absolute -left-[21px] top-1 ring-4 ring-white"></span>
+                            <div class="font-bold text-slate-800">08:30 · 晨間用藥與早餐</div>
+                            <p class="text-slate-600 text-[11px] mt-0.5">服完早餐後藥物 (含愛憶欣、艾必克凝)，進食軟質餐 80%，飲水 250ml。</p>
+                        </div>
+                        <div class="relative">
+                            <span class="w-2.5 h-2.5 rounded-full bg-tealMed-500 absolute -left-[21px] top-1 ring-4 ring-white"></span>
+                            <div class="font-bold text-slate-800">10:15 · 認知懷舊活動</div>
+                            <p class="text-slate-600 text-[11px] mt-0.5">參與配對圖卡遊戲 30 分鐘，情緒愉悅，期間排尿 1 次。</p>
+                        </div>
+                        <div class="relative">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 absolute -left-[21px] top-1 ring-4 ring-white"></span>
+                            <div class="font-bold text-amber-800">14:10 · 午後情緒波動 (黃昏傾向)</div>
+                            <p class="text-slate-600 text-[11px] mt-0.5">午睡醒來尋找家人並焦慮踱步，照服員以懷舊相簿轉移注意力並補充溫水 200ml 後緩解。</p>
+                        </div>
+                        <div class="relative">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 absolute -left-[21px] top-1 ring-4 ring-white"></span>
+                            <div class="font-bold text-slate-800">15:30 · 交班前生理評估</div>
+                            <p class="text-slate-600 text-[11px] mt-0.5">BP 138/84 mmHg、HR 68 bpm，發現右腳踝輕微水腫 (+1)，已記錄於交班單。</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- VIEW 4: 國際公定標準排泄推論 -->
+            <div id="eliminationView" class="hidden space-y-4">
+                <!-- Sub-header Back Bar -->
+                <div class="flex items-center justify-between">
+                    <button onclick="openView('dashboardView')" class="flex items-center gap-1.5 text-sm font-bold text-tealMed-700 bg-tealMed-50 px-3 py-1.5 rounded-xl border border-tealMed-200">
+                        <i class="fa-solid fa-arrow-left"></i> 返回首頁
+                    </button>
+                    <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">
+                        <i class="fa-solid fa-book-medical mr-1"></i>實證醫學推論引擎
+                    </span>
+                </div>
+
+                <!-- International Standards Banner -->
+                <div class="bg-slate-800 text-white rounded-3xl p-4 shadow-sm">
+                    <div class="flex items-center gap-2 text-emerald-400 text-xs font-bold mb-1">
+                        <i class="fa-solid fa-shield-halved"></i> 嚴格遵循國際公定臨床標準・拒絕無根據臆測
+                    </div>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">
+                        本系統排泄推論邏輯完全依據 <strong>布里斯托大便分類法 (BSFS)</strong>、<strong>羅馬準則 IV (Rome IV)</strong> 及 <strong>ESPEN 高齡水分攝取指南</strong> 進行規則演算，每項結論皆附文獻出處。
+                    </p>
+                </div>
+
+                <!-- Interactive Assessment Form -->
+                <section class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-bold text-slate-800 text-sm border-b border-slate-100 pb-2">
+                        1. 輸入今日客觀觀察指標
+                    </h3>
+
+                    <!-- Parameter 1: Hours since last bowel movement -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">距離上次排便時間 (Rome IV 頻率指標)</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="selectHours(24, this)" class="hr-btn py-2 px-2 rounded-xl border text-xs font-semibold border-slate-200 text-slate-600 bg-slate-50">
+                                24 小時內
+                            </button>
+                            <button type="button" onclick="selectHours(52, this)" class="hr-btn py-2 px-2 rounded-xl border text-xs font-bold border-tealMed-600 text-tealMed-800 bg-tealMed-50">
+                                48-72 小時
+                            </button>
+                            <button type="button" onclick="selectHours(80, this)" class="hr-btn py-2 px-2 rounded-xl border text-xs font-semibold border-slate-200 text-slate-600 bg-slate-50">
+                                &gt; 72 小時
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Parameter 2: Bristol Stool Form Scale (Type 1 - 7) -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="text-xs font-bold text-slate-700">布里斯托大便分類法 (Bristol Stool Scale)</label>
+                            <span id="selectedBristolLabel" class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">目前：第 2 型 (硬塊狀)</span>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1 text-center">
+                            <button type="button" onclick="selectBristol(1, this)" class="bsfs-btn p-1.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col items-center">
+                                <span class="text-xs font-extrabold text-slate-800">1型</span>
+                                <span class="text-[9px] text-slate-500 mt-0.5">硬球</span>
+                            </button>
+                            <button type="button" onclick="selectBristol(2, this)" class="bsfs-btn p-1.5 rounded-xl border-2 border-amber-500 bg-amber-50 flex flex-col items-center">
+                                <span class="text-xs font-extrabold text-amber-900">2型</span>
+                                <span class="text-[9px] text-amber-800 mt-0.5">硬塊</span>
+                            </button>
+                            <button type="button" onclick="selectBristol(3, this)" class="bsfs-btn p-1.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col items-center">
+                                <span class="text-xs font-extrabold text-slate-800">3型</span>
+                                <span class="text-[9px] text-slate-500 mt-0.5">裂痕</span>
+                            </button>
+                            <button type="button" onclick="selectBristol(4, this)" class="bsfs-btn p-1.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col items-center">
+                                <span class="text-xs font-extrabold text-slate-800">4型</span>
+                                <span class="text-[9px] text-emerald-600 font-bold mt-0.5">理想</span>
+                            </button>
+                            <button type="button" onclick="selectBristol(5, this)" class="bsfs-btn p-1.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col items-center">
+                                <span class="text-xs font-extrabold text-slate-800">5型</span>
+                                <span class="text-[9px] text-slate-500 mt-0.5">軟塊</span>
+                            </button>
+                            <button type="button" onclick="selectBristol(6, this)" class="bsfs-btn p-1.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col items-center">
+                                <span class="text-xs font-extrabold text-slate-800">6型</span>
+                                <span class="text-[9px] text-slate-500 mt-0.5">糊狀</span>
+                            </button>
+                            <button type="button" onclick="selectBristol(7, this)" class="bsfs-btn p-1.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col items-center">
+                                <span class="text-xs font-extrabold text-slate-800">7型</span>
+                                <span class="text-[9px] text-rose-600 mt-0.5">水狀</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Parameter 3: Fluid Intake & Urine Color -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">今日累計飲水量</label>
+                            <select id="fluidSelect" onchange="runEliminationInference()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl p-2 font-semibold text-slate-800">
+                                <option value="low" selected>&lt; 1,000 ml (目前 850ml)</option>
+                                <option value="moderate">1,000 - 1,499 ml</option>
+                                <option value="adequate">≥ 1,500 ml (達標)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">尿液顏色與狀態 (ICS)</label>
+                            <select id="urineSelect" onchange="runEliminationInference()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl p-2 font-semibold text-slate-800">
+                                <option value="normal" selected>淡黃色清澈 (正常)</option>
+                                <option value="concentrated">深黃色/濃縮、量少</option>
+                                <option value="cloudy">混濁/異味/頻尿急迫</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Evidence-Based Inference Output Box -->
+                <section id="inferenceResultCard" class="bg-white rounded-3xl p-4 border-2 border-tealMed-600 shadow-md space-y-3">
+                    <!-- Dynamically populated by JavaScript -->
+                </section>
+
+                <!-- Clinical Disclaimer -->
+                <div class="bg-slate-100 rounded-2xl p-3 text-[11px] text-slate-500 leading-relaxed flex items-start gap-2">
+                    <i class="fa-solid fa-circle-info text-slate-400 mt-0.5"></i>
+                    <span>
+                        <strong>醫療免責聲明：</strong>本推論結果係依據國際實證護理指南提供照護決策輔助，非屬醫師醫療診斷。若出現急性腹痛、發燒、血便或意識改變，請立即就醫。
+                    </span>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="bg-white border-t border-slate-200 px-3 py-2 flex justify-around items-center shrink-0 z-20">
+            <button onclick="openView('dashboardView')" id="nav-dashboardView" class="nav-item flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-tealMed-700 font-bold">
+                <i class="fa-solid fa-house text-base"></i>
+                <span class="text-[11px]">照護總覽</span>
+            </button>
+            <button onclick="openView('soapView')" id="nav-soapView" class="nav-item flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 hover:text-tealMed-600 font-medium">
+                <i class="fa-solid fa-notes-medical text-base"></i>
+                <span class="text-[11px]">60秒SOAP</span>
+            </button>
+            <button onclick="openView('handoverView')" id="nav-handoverView" class="nav-item flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 hover:text-tealMed-600 font-medium relative">
+                <span id="navBadge" class="w-2 h-2 rounded-full bg-rose-500 absolute top-1 right-3"></span>
+                <i class="fa-solid fa-clipboard-user text-base"></i>
+                <span class="text-[11px]">交班實錄</span>
+            </button>
+            <button onclick="openView('eliminationView')" id="nav-eliminationView" class="nav-item flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 hover:text-tealMed-600 font-medium">
+                <i class="fa-solid fa-book-medical text-base"></i>
+                <span class="text-[11px]">排泄推論</span>
+            </button>
+        </nav>
+
+        <!-- Custom Toast Notification (No alert() used) -->
+        <div id="toastBox" class="hidden absolute bottom-20 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white text-xs font-medium px-4 py-2.5 rounded-2xl shadow-xl z-50 whitespace-nowrap transition-opacity">
+        </div>
+
+    </div>
+
+    <script>
+        // State variables for Evidence-Based Elimination Inference
+        let stateHours = 52;
+        let stateBristol = 2;
+        let soapScenarioIndex = 0;
+
+        // Navigation Switcher
+        function openView(viewId) {
+            const views = ['dashboardView', 'soapView', 'handoverView', 'eliminationView'];
+            views.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+
+            // Update bottom nav active styling
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('text-tealMed-700', 'font-bold');
+                btn.classList.add('text-slate-400', 'font-medium');
+            });
+            const activeNav = document.getElementById('nav-' + viewId);
+            if (activeNav) {
+                activeNav.classList.remove('text-slate-400', 'font-medium');
+                activeNav.classList.add('text-tealMed-700', 'font-bold');
+            }
+
+            // Scroll main content back to top
+            document.querySelector('main').scrollTop = 0;
+        }
+
+        // Custom Toast Message Box
+        function showToast(message) {
+            const toast = document.getElementById('toastBox');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2800);
+        }
+
+        // Simulate Updating 60-Second SOAP Assessment
+        function simulateSoapRefresh() {
+            const scenarios = [
+                {
+                    time: '今日 16:05 (已整合晚班最新觀察)',
+                    s: '經懷舊音樂與溫水安撫後，阿嬤情緒轉趨穩定，表示「現在比較不緊張了」，但仍提醒「腳踝有點酸酸脹脹的」。',
+                    o: 'BP 132/80 mmHg、HR 66 bpm、Temp 36.5°C、SpO2 98%。已完成右腳踝枕頭抬高 15 公分，累計飲水達 1,050 ml。',
+                    a: '1. 急性焦慮已緩解，持續預防黃昏症候群復發。\n2. 潛在性體液容積過量/周邊水腫（需持續觀察並留意心腎負荷）。\n3. 便秘風險持續追蹤中。',
+                    p: '1. 維持右腳踝抬高 30 分鐘後評估消腫程度。\n2. 晚餐鼓勵攝取高纖軟質蔬菜，睡前執行順時針腹部按摩 10 分鐘。\n3. 嚴防夜間起身跌倒（服用理思必妥與抗凝血劑高風險）。'
+                },
+                {
+                    time: '今日 16:00 (早班交班基準版)',
+                    s: '午後 14:00 出現坐立難安、反覆整理包包表示「要趕車回老家接小孩」；觸摸下腹部時皺眉並口頭表達「肚子鼓鼓的、不太舒服」。',
+                    o: 'BP 138/84 mmHg、HR 68 bpm (規則)、Temp 36.6°C、SpO2 97%。已 52 小時未解便，下腹輕微鼓脹；右腳踝輕微凹陷性水腫 (+1)。',
+                    a: '1. 黃昏症候群傾向 (Sundowning Syndrome)：與午後光線變化及環境刺激誘發懷舊記憶焦慮有關。\n2. 便秘風險 / 排便型態改變：超過 48 小時未解便。',
+                    p: '1. 開啟室內暖色照明，播放阿嬤熟悉的台語老歌並轉移注意力。\n2. 晚間分次補充溫開水 300ml，睡前執行順時針腹部按摩 10 分鐘。\n3. 睡前將右腳踝墊高 15 公分觀察消腫情形。'
+                }
+            ];
+
+            soapScenarioIndex = (soapScenarioIndex + 1) % scenarios.length;
+            const data = scenarios[soapScenarioIndex];
+
+            document.getElementById('soapTimestamp').textContent = '判讀更新時間：' + data.time;
+            document.getElementById('soapContentContainer').innerHTML = `
+                <div class="bg-sky-50/80 rounded-2xl p-3 border border-sky-100">
+                    <div class="flex items-center gap-2 font-bold text-sky-900 mb-1">
+                        <span class="w-5 h-5 rounded-md bg-sky-600 text-white flex items-center justify-center text-xs">S</span>
+                        Subjective 主觀資料 (個案表達與行為)
+                    </div>
+                    <p class="text-slate-700 leading-relaxed pl-7">${data.s}</p>
+                </div>
+                <div class="bg-teal-50/80 rounded-2xl p-3 border border-teal-100">
+                    <div class="flex items-center gap-2 font-bold text-teal-900 mb-1">
+                        <span class="w-5 h-5 rounded-md bg-teal-600 text-white flex items-center justify-center text-xs">O</span>
+                        Objective 客觀資料 (量測與身體評估)
+                    </div>
+                    <p class="text-slate-700 leading-relaxed pl-7">${data.o}</p>
+                </div>
+                <div class="bg-amber-50/90 rounded-2xl p-3 border border-amber-200">
+                    <div class="flex items-center gap-2 font-bold text-amber-900 mb-1">
+                        <span class="w-5 h-5 rounded-md bg-amber-600 text-white flex items-center justify-center text-xs">A</span>
+                        Assessment 臨床評估與護理診斷
+                    </div>
+                    <p class="text-slate-800 font-medium leading-relaxed pl-7 whitespace-pre-line">${data.a}</p>
+                </div>
+                <div class="bg-emerald-50/90 rounded-2xl p-3 border border-emerald-200">
+                    <div class="flex items-center gap-2 font-bold text-emerald-900 mb-1">
+                        <span class="w-5 h-5 rounded-md bg-emerald-600 text-white flex items-center justify-center text-xs">P</span>
+                        Plan 照護處置計畫
+                    </div>
+                    <p class="text-slate-700 leading-relaxed pl-7 whitespace-pre-line">${data.p}</p>
+                </div>
+            `;
+            showToast('已依據最新生理與照護紀錄重新生成 SOAP 判讀');
+        }
+
+        // Handover Acknowledgement & New Note
+        function acknowledgeHandover() {
+            const badge = document.getElementById('ackBadge');
+            const btn = document.getElementById('ackBtn');
+            const navBadge = document.getElementById('navBadge');
+            
+            badge.textContent = '晚班已簽收';
+            badge.classList.remove('bg-rose-500');
+            badge.classList.add('bg-emerald-600');
+            
+            btn.innerHTML = '<i class="fa-solid fa-check-double mr-1"></i>已於 16:05 確認簽收';
+            btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+            btn.classList.add('bg-slate-200', 'text-slate-600', 'cursor-default');
+            btn.disabled = true;
+
+            if (navBadge) navBadge.classList.add('hidden');
+            showToast('已確認簽收早班照服員 王美玲 的交班留言');
+        }
+
+        function addHandoverNote() {
+            const input = document.getElementById('newNoteInput');
+            const text = input.value.trim();
+            if (!text) {
+                showToast('請先輸入交班留言內容');
+                return;
+            }
+            const list = document.getElementById('handoverNotesList');
+            const now = new Date();
+            const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            
+            const newCard = document.createElement('div');
+            newCard.className = 'bg-tealMed-50 rounded-2xl p-3 border border-tealMed-200 text-xs text-slate-800';
+            newCard.innerHTML = `
+                <div class="flex justify-between items-center text-[11px] text-tealMed-800 font-bold mb-1">
+                    <span><i class="fa-solid fa-pen-to-square mr-1"></i>晚班接班照護者 · ${timeStr} 補充</span>
+                    <span class="bg-tealMed-600 text-white px-1.5 py-0.5 rounded text-[10px]">最新紀錄</span>
+                </div>
+                <p class="leading-relaxed">${text}</p>
+            `;
+            list.appendChild(newCard);
+            input.value = '';
+            showToast('已新增本班次交班備註');
+        }
+
+        // Elimination Inference Controls
+        function selectHours(hrs, btnEl) {
+            stateHours = hrs;
+            document.querySelectorAll('.hr-btn').forEach(b => {
+                b.className = 'hr-btn py-2 px-2 rounded-xl border text-xs font-semibold border-slate-200 text-slate-600 bg-slate-50';
+            });
+            btnEl.className = 'hr-btn py-2 px-2 rounded-xl border text-xs font-bold border-tealMed-600 text-tealMed-800 bg-tealMed-50';
+            runEliminationInference();
+        }
+
+        function selectBristol(typeNum, btnEl) {
+            stateBristol = typeNum;
+            const labels = {
+                1: '第 1 型 (顆粒硬球狀 - 嚴重便秘)',
+                2: '第 2 型 (香腸狀表面凹凸硬塊 - 輕度便秘)',
+                3: '第 3 型 (香腸狀表面有裂痕 - 正常偏硬)',
+                4: '第 4 型 (光滑柔軟香腸狀 - 理想正常)',
+                5: '第 5 型 (邊緣清晰軟塊 - 缺乏纖維)',
+                6: '第 6 型 (蓬鬆糊狀 - 輕度腹瀉傾向)',
+                7: '第 7 型 (完全水狀無固體 - 腹瀉)'
+            };
+            document.getElementById('selectedBristolLabel').textContent = '目前：' + labels[typeNum];
+
+            document.querySelectorAll('.bsfs-btn').forEach(b => {
+                b.className = 'bsfs-btn p-1.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col items-center';
+            });
+            btnEl.className = 'bsfs-btn p-1.5 rounded-xl border-2 border-tealMed-600 bg-tealMed-50 flex flex-col items-center';
+            runEliminationInference();
+        }
+
+        // Strict Evidence-Based Clinical Inference Engine
+        function runEliminationInference() {
+            const fluid = document.getElementById('fluidSelect').value;
+            const urine = document.getElementById('urineSelect').value;
+            const container = document.getElementById('inferenceResultCard');
+
+            let riskLevel = '';
+            let badgeStyle = '';
+            let diagnosisTitle = '';
+            let clinicalReasoning = '';
+            let careActions = [];
+            let references = [];
+
+            // Rule 1: Diarrhea / Loose Stool (BSFS Type 6-7)
+            if (stateBristol >= 6) {
+                riskLevel = '腹瀉與脫水高風險警示';
+                badgeStyle = 'bg-rose-600 text-white';
+                diagnosisTitle = '符合布里斯托第 ' + stateBristol + ' 型（糊狀/水樣便），高度提示腸道通過時間過快之急性腹瀉傾向';
+                clinicalReasoning = '依據布里斯托大便分類法 (BSFS Type 6-7) 定義為腸道水分吸收不足與蠕動過速；同時須評估個案目前服用之「愛憶欣 (Donepezil)」膽鹼酯酶抑制劑是否引起腸胃道副作用，或因糞便嵌塞導致之「滲便 (Overflow Diarrhea)」。';
+                careActions = [
+                    '立即監測體溫、血壓與黏膜乾燥度，預防高齡者急性脫水與電解質失衡。',
+                    '分次補充口服電解質液或溫開水，暫時避免高油、乳製品及高滲透壓食物。',
+                    '加強會陰部與臀部皮膚清潔隔離（使用氧化鋅護膚膏），預防失禁性皮膚炎 (IAD)。',
+                    '若持續水瀉超過 24 小時或伴隨發燒，通報醫師評估藥物調整及糞便檢驗。'
+                ];
+                references = [
+                    'Lewis SJ, Heaton KW (1997). Stool form scale as a useful guide to intestinal transit time. Scand J Gastroenterol, 32(9), 920-924. (BSFS Type 6-7 腸道通過時間過快判讀標準)',
+                    'World Gastroenterology Organisation (WGO, 2012). Acute diarrhea in adults and children: a global perspective. (高齡腹瀉水分與電解質補充準則)',
+                    'Beeckman D et al. (2015). Proceedings of the Global IAD Expert Panel. Wounds International. (失禁性皮膚炎預防標準)'
+                ];
+            }
+            // Rule 2: Constipation / Delayed Transit (BSFS Type 1-2 OR Hours >= 48)
+            else if (stateBristol <= 2 || stateHours >= 48) {
+                riskLevel = stateHours > 72 ? '高度便秘與糞便嵌塞警示' : '中度便秘傾向 (實證符合)';
+                badgeStyle = stateHours > 72 ? 'bg-rose-600 text-white' : 'bg-amber-500 text-slate-900';
+                diagnosisTitle = `符合布里斯托第 ${stateBristol} 型及羅馬準則 IV 排便頻率指標，推論為「腸道通過時間延長與水分攝取不足相關之便秘傾向」`;
+                clinicalReasoning = `個案已 ${stateHours} 小時未解便，且最近一次糞便性狀為 BSFS 第 ${stateBristol} 型（硬塊狀）。根據 Lewis & Heaton (1997) 實證研究，Type 1-2 與結腸通過時間（Colonic Transit Time）顯著延長具高度相關性；且今日飲水${fluid === 'low' ? '低於 1,000 ml，未達 ESPEN 高齡女性每日 1,600 ml 建議標準' : '仍需持續維持'}，加上失智症活動量減少，易使糞便在結腸過度脫水變硬。`;
+                careActions = [
+                    '依據 ESPEN 高齡營養指南，採「少量多次」原則於晚間分次補充溫開水（目標全日達 1,500–1,600 ml，並同步監測右腳踝水腫變化）。',
+                    '於餐後 30 分鐘利用「胃結腸反射 (Gastrocolic Reflex)」協助坐馬桶如廁訓練 5–10 分鐘，腳下可墊小矮凳使髖關節呈 35 度角以利排便。',
+                    '執行順時針方向（升結腸→橫結腸→降結腸）輕柔腹部按摩 10 分鐘促進腸蠕動。',
+                    '若超過 72 小時仍未解便或出現腹痛/滲便，應通報護理師與醫師評估軟便劑或塞劑處置，嚴禁照護者自行給予刺激性瀉藥。'
+                ];
+                references = [
+                    'Lewis SJ, Heaton KW (1997). Stool form scale as a useful guide to intestinal transit time. Scand J Gastroenterol, 32(9), 920-924. (布里斯托分類法 Type 1-2 對應結腸通過時間延長)',
+                    'Drossman DA, Hasler WL (2016). Rome IV—Functional GI Disorders: Disorders of Gut-Brain Interaction. Gastroenterology. (羅馬準則 IV 功能性便秘：硬塊便比例 >25% 與排便頻率減少指標)',
+                    'Volkert D et al. (2019/2022). ESPEN practical guideline: Clinical nutrition and hydration in geriatrics. Clinical Nutrition. (高齡女性每日基礎水分攝取 1,600 ml 實證標準)'
+                ];
+            }
+            // Rule 3: Normal / Ideal Bowel Pattern (BSFS Type 3-5 & Hours <= 24)
+            else {
+                riskLevel = '排便型態理想 (符合國際正常標準)';
+                badgeStyle = 'bg-emerald-600 text-white';
+                diagnosisTitle = `符合布里斯托第 ${stateBristol} 型且排便週期規律，目前腸道功能與排便型態維持正常`;
+                clinicalReasoning = `依據布里斯托大便分類法 (BSFS Type 3–5) 屬於正常理想之糞便含水量與結腸通過時間，且於 24 小時內有規律排便，目前無功能性便秘或腹瀉之臨床徵象。`;
+                careActions = [
+                    '維持目前每日固定時段如廁習慣與膳食纖維攝取（每日建議 20–25g 軟質蔬果）。',
+                    '持續追蹤全日飲水量達 1,500–1,600 ml，預防因水分波動導致糞便變硬。',
+                    '每日維持室內助行器步行活動 2 次，以身體活動促進自然腸道蠕動。'
+                ];
+                references = [
+                    'Lewis SJ, Heaton KW (1997). Stool form scale as a useful guide to intestinal transit time. Scand J Gastroenterol. (BSFS Type 3-5 正常腸道通過時間定義)',
+                    'Volkert D et al. (2022). ESPEN practical guideline: Clinical nutrition and hydration in geriatrics. (高齡者水分與膳食纖維維持標準)'
+                ];
+            }
+
+            // Append Urine / ICS Inference if abnormal
+            let urineHtml = '';
+            if (urine === 'concentrated') {
+                urineHtml = `
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5 text-xs">
+                        <div class="font-bold text-amber-900"><i class="fa-solid fa-droplet mr-1"></i>尿液濃縮補充推論 (ICS / Armstrong 尿色指標)：</div>
+                        <p class="text-slate-700 text-[11px] mt-0.5 leading-relaxed">
+                            尿液呈深黃色濃縮狀，符合細胞外液不足早期生理指標，建議優先執行溫水補充計畫並記錄排尿量。
+                        </p>
+                    </div>
+                `;
+            } else if (urine === 'cloudy') {
+                urineHtml = `
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-2.5 text-xs">
+                        <div class="font-bold text-rose-900"><i class="fa-solid fa-biohazard mr-1"></i>泌尿道感染風險警示 (ICS 國際尿失禁協會標準)：</div>
+                        <p class="text-slate-700 text-[11px] mt-0.5 leading-relaxed">
+                            尿液混濁伴異味或急迫感，高齡失智者泌尿道感染 (UTI) 常以「急性意識混亂/躁動加劇」表現，建議通報護理站進行尿液常規試紙篩檢。
+                        </p>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <span class="text-xs font-bold text-slate-500">2. 國際標準推論結果</span>
+                    <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${badgeStyle}">${riskLevel}</span>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-slate-900 text-sm leading-snug">${diagnosisTitle}</h4>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                        <strong class="text-slate-800">實證推論機轉：</strong>${clinicalReasoning}
+                    </p>
+                </div>
+
+                ${urineHtml}
+
+                <div>
+                    <h5 class="text-xs font-bold text-tealMed-800 mb-1.5 flex items-center gap-1">
+                        <i class="fa-solid fa-hand-holding-medical"></i> 標準化護理照護處置建議
+                    </h5>
+                    <ul class="text-xs text-slate-700 space-y-1.5 list-decimal pl-4 leading-relaxed">
+                        ${careActions.map(item => `<li>${item}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="bg-indigo-50/70 rounded-2xl p-3 border border-indigo-100">
+                    <h5 class="text-[11px] font-bold text-indigo-950 mb-1.5 flex items-center gap-1">
+                        <i class="fa-solid fa-book-bookmark text-indigo-600"></i> 國際公定標準與文獻依據 (References)
+                    </h5>
+                    <ul class="text-[10px] text-indigo-900/90 space-y-1 list-disc pl-3.5 leading-snug">
+                        ${references.map(ref => `<li>${ref}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        // Initialize Inference Engine on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            runEliminationInference();
+        });
+    </script>
+</body>
+</html>
